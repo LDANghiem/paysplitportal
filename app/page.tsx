@@ -1,4 +1,3 @@
-// LocationL: app/page.tsx
 "use client";
 
 import React, { useState } from "react";
@@ -6,38 +5,91 @@ import {
   ArrowRight,
   BarChart3,
   Building2,
+  Check,
   CheckCircle2,
+  Copy,
   Cpu,
   DollarSign,
   FileSearch,
+  Gift,
   Globe,
   Layers,
+  Link2,
   Lock,
   RefreshCw,
+  Send,
   ShieldCheck,
   Sparkles,
   TrendingUp,
   UploadCloud,
-  Users,
+  UserPlus,
+  X,
   Zap,
 } from "lucide-react";
 
+const getUrlParam = (key: string): string | null => {
+  if (typeof window === "undefined") return null;
+  return new URLSearchParams(window.location.search).get(key);
+};
+
 export default function PaySplitPortalPage() {
+  // Dynamic ABM Pre-Fill State (initialized directly from URL query params)
+  const [prospectName, setProspectName] = useState<string>(
+    () => getUrlParam("partner") || ""
+  );
+  const [copiedLink, setCopiedLink] = useState<boolean>(false);
+
   // Interactive Partner Residual Calculator State
-  const [merchantCount, setMerchantCount] = useState<number>(250);
-  const [avgMonthlyVolume, setAvgMonthlyVolume] = useState<number>(45000);
-  const [revShareBps, setRevShareBps] = useState<number>(40); // 40 basis points = 0.40%
+  const [merchantCount, setMerchantCount] = useState<number>(() => {
+    const val = Number(getUrlParam("merchants"));
+    return val && !isNaN(val) ? Math.min(2500, Math.max(25, val)) : 250;
+  });
+  const [avgMonthlyVolume, setAvgMonthlyVolume] = useState<number>(() => {
+    const val = Number(getUrlParam("vol"));
+    return val && !isNaN(val) ? Math.min(150000, Math.max(10000, val)) : 45000;
+  });
+  const [revShareBps, setRevShareBps] = useState<number>(() => {
+    const val = Number(getUrlParam("bps"));
+    return val && !isNaN(val) ? Math.min(75, Math.max(15, val)) : 40;
+  });
 
   // Simulated AI Statement Scanner State
   const [isScanning, setIsScanning] = useState<boolean>(false);
   const [scanComplete, setScanComplete] = useState<boolean>(true);
-  const [partnerSlug, setPartnerSlug] = useState<string>("apex-dental-crm");
+  const [partnerSlug, setPartnerSlug] = useState<string>(() => {
+    const pName = getUrlParam("partner");
+    return pName
+      ? pName
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/(^-|-$)/g, "")
+      : "apex-dental-crm";
+  });
 
-  // Calculations
+  // Automated Partner-Recruits-Partner Referral Engine State
+  const [referrerCode, setReferrerCode] = useState<string>("socal-pos-group");
+  const [referredPartnersCount, setReferredPartnersCount] = useState<number>(4);
+  const [overrideBps, setOverrideBps] = useState<number>(10);
+  const [copiedRefLink, setCopiedRefLink] = useState<boolean>(false);
+
+  // Partner Sandbox / Onboarding Application Drawer State
+  const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
+  const [appCompany, setAppCompany] = useState<string>(
+    () => getUrlParam("partner") || ""
+  );
+  const [appVertical, setAppVertical] = useState<string>("Vertical SaaS / ISV");
+  const [appEmail, setAppEmail] = useState<string>("");
+  const [appVolume, setAppVolume] = useState<string>("$5M – $25M / mo");
+  const [appSubmitted, setAppSubmitted] = useState<boolean>(false);
+  // Core Residual Calculations
   const totalMonthlyVolume = merchantCount * avgMonthlyVolume;
   const monthlyResidual = totalMonthlyVolume * (revShareBps / 10000);
   const annualResidual = monthlyResidual * 12;
-  const addedEnterpriseValuation = annualResidual * 7; // 7x SaaS revenue multiple
+  const addedEnterpriseValuation = annualResidual * 7;
+
+  // Sub-Partner Referral Override Calculations (assuming avg $8M/mo per referred partner)
+  const referredPortfolioVolume = referredPartnersCount * 8000000;
+  const monthlyOverrideIncome = referredPortfolioVolume * (overrideBps / 10000);
 
   const handleSimulateScan = () => {
     setIsScanning(true);
@@ -45,13 +97,59 @@ export default function PaySplitPortalPage() {
     setTimeout(() => {
       setIsScanning(false);
       setScanComplete(true);
-    }, 1100);
+    }, 900);
+  };
+
+  const handleCopyAbmLink = () => {
+    const baseUrl =
+      typeof window !== "undefined"
+        ? window.location.origin
+        : "https://paysplitportal.com";
+    const targetName = prospectName || "Apex Dental CRM";
+    const shareUrl = `${baseUrl}/?partner=${encodeURIComponent(
+      targetName
+    )}&merchants=${merchantCount}&vol=${avgMonthlyVolume}&bps=${revShareBps}#calculator`;
+
+    navigator.clipboard.writeText(shareUrl);
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2500);
+  };
+
+  const handleCopyReferralLink = () => {
+    const baseUrl =
+      typeof window !== "undefined"
+        ? window.location.origin
+        : "https://paysplitportal.com";
+    const refUrl = `${baseUrl}/?ref=${encodeURIComponent(
+      referrerCode || "partner-vip"
+    )}`;
+    navigator.clipboard.writeText(refUrl);
+    setCopiedRefLink(true);
+    setTimeout(() => setCopiedRefLink(false), 2500);
+  };
+
+  const handleApplicationSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setAppSubmitted(true);
   };
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 selection:bg-emerald-500/30 selection:text-emerald-200">
+      {/* Dynamic ABM Personalized Banner (Shows when opened via custom prospect URL) */}
+      {prospectName && (
+        <div className="border-b border-emerald-500/30 bg-gradient-to-r from-emerald-950 via-slate-900 to-cyan-950 px-6 py-2.5 text-center text-xs font-medium text-emerald-200">
+          <span className="inline-flex items-center gap-2">
+            <Sparkles className="h-3.5 w-3.5 text-emerald-400" />
+            Custom Embedded Payment & Residual Briefing Prepared Exclusively for{" "}
+            <strong className="font-bold text-white underline decoration-emerald-400">
+              {prospectName}
+            </strong>
+          </span>
+        </div>
+      )}
+
       {/* Top Navigation */}
-      <header className="sticky top-0 z-50 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-400 to-cyan-500 text-slate-950 shadow-lg shadow-emerald-500/20">
@@ -67,7 +165,7 @@ export default function PaySplitPortalPage() {
             </div>
           </div>
 
-          <nav className="hidden items-center gap-8 text-sm font-medium text-slate-400 md:flex">
+          <nav className="hidden items-center gap-7 text-sm font-medium text-slate-400 lg:flex">
             <a href="#calculator" className="transition hover:text-white">
               Residual Modeler
             </a>
@@ -77,28 +175,35 @@ export default function PaySplitPortalPage() {
             <a href="#portal-preview" className="transition hover:text-white">
               Partner Telemetry
             </a>
+            <a href="#referral-engine" className="transition hover:text-white">
+              Affiliate & Override Engine
+            </a>
           </nav>
 
           <div className="flex items-center gap-3">
-            <a
-              href="#calculator"
-              className="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400"
+            <button
+              onClick={() => {
+                setAppSubmitted(false);
+                setIsDrawerOpen(true);
+              }}
+              className="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400"
             >
               Launch Partner Sandbox
               <ArrowRight className="h-4 w-4" />
-            </a>
+            </button>
           </div>
         </div>
       </header>
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden border-b border-slate-800/70 pt-16 pb-20">
+      <section className="relative overflow-hidden border-b border-slate-800/70 pt-14 pb-20">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-emerald-900/20 via-slate-950 to-slate-950" />
         <div className="relative mx-auto max-w-7xl px-6">
           <div className="mx-auto max-w-3xl text-center">
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-slate-800 bg-slate-900/90 px-3.5 py-1.5 text-xs font-medium text-emerald-300">
               <Sparkles className="h-3.5 w-3.5 text-emerald-400" />
-              Turn Software Users & Merchant Portfolios Into Compounding Residuals
+              Automated Partner Recruitment, AI Statement Auditing & Residual
+              Telemetry
             </div>
             <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-6xl">
               Embedded Payments &{" "}
@@ -108,26 +213,29 @@ export default function PaySplitPortalPage() {
               for Channel Multipliers
             </h1>
             <p className="mt-6 text-lg leading-relaxed text-slate-400">
-              Stop losing high-margin processing revenue to flat-rate aggregators.
-              Give ISVs, POS resellers, ERP consultants, and accounting firms a
-              zero-code white-label portal with instant AI fee auditing and
-              real-time basis-point telemetry.
+              Turn vertical SaaS platforms (ISVs), POS resellers, and ERP
+              consultants into compounding residual channels. Automate partner
+              recruitment with custom valuation links, 60-second AI statement
+              audits, and multi-tier referral overrides.
             </p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
               <a
                 href="#calculator"
                 className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-6 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400"
               >
-                Calculate Partner Residuals
+                Model Partner Residuals
                 <TrendingUp className="h-4 w-4" />
               </a>
-              <a
-                href="#ai-auditor"
+              <button
+                onClick={() => {
+                  setAppSubmitted(false);
+                  setIsDrawerOpen(true);
+                }}
                 className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-6 py-3.5 text-sm font-semibold text-slate-200 transition hover:border-slate-600 hover:bg-slate-800"
               >
-                Test AI Statement Parser
-                <FileSearch className="h-4 w-4 text-cyan-400" />
-              </a>
+                Instant Partner KYB Sandbox
+                <UserPlus className="h-4 w-4 text-cyan-400" />
+              </button>
             </div>
           </div>
 
@@ -138,12 +246,12 @@ export default function PaySplitPortalPage() {
                 <Globe className="h-5 w-5" />
               </div>
               <h3 className="text-base font-bold text-white">
-                60-Second White-Label Portals
+                ABM Pre-Filled Partner Links
               </h3>
               <p className="mt-2 text-sm text-slate-400">
-                Deploy custom co-branded onboarding links without engineering
-                backlog—complete with digital KYC/KYB intake and automated
-                underwriting routing.
+                Send targeted ISV founders and POS dealers a dynamic URL
+                pre-loaded with their exact user volume, recurring revenue, and
+                7x SaaS valuation lift.
               </p>
             </div>
             <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6">
@@ -154,8 +262,8 @@ export default function PaySplitPortalPage() {
                 Instant AI Statement Auditing
               </h3>
               <p className="mt-2 text-sm text-slate-400">
-                Sub-merchants upload a current processor PDF and receive an
-                interchange-plus savings proposal in under 60 seconds—eliminating
+                Sub-merchants drop in a competitor PDF and receive an
+                Interchange-Plus savings proposal in under 60 seconds—eliminating
                 the 48-hour underwriting bottleneck.
               </p>
             </div>
@@ -164,33 +272,62 @@ export default function PaySplitPortalPage() {
                 <BarChart3 className="h-5 w-5" />
               </div>
               <h3 className="text-base font-bold text-white">
-                Real-Time Basis-Point Telemetry
+                Automated Sub-Partner Overrides
               </h3>
               <p className="mt-2 text-sm text-slate-400">
-                Partners monitor live sub-merchant processing volume, daily
-                residual accruals, and automated volume-drop alerts from one
-                executive dashboard.
+                Turn existing partners into an automated recruiting force with
+                tracked referral links, real-time basis-point telemetry, and
+                churn alerts.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Interactive Residual & Enterprise Valuation Calculator */}
+      {/* Section 1: Interactive Residual & Enterprise Valuation Calculator + ABM Link Generator */}
       <section id="calculator" className="border-b border-slate-800/70 py-20">
         <div className="mx-auto max-w-7xl px-6">
-          <div className="mb-12 max-w-2xl">
-            <span className="text-xs font-bold uppercase tracking-widest text-emerald-400">
-              Channel Multiplier Economics
-            </span>
-            <h2 className="mt-2 text-3xl font-bold text-white">
-              ISV & Partner Residual Modeler
-            </h2>
-            <p className="mt-3 text-slate-400">
-              Show software founders, POS dealers, and ERP consultants the exact
-              math on how monetizing their existing client base transforms their
-              recurring margin and enterprise valuation.
-            </p>
+          <div className="mb-12 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+            <div className="max-w-2xl">
+              <span className="text-xs font-bold uppercase tracking-widest text-emerald-400">
+                1. Channel Multiplier Economics & ABM Outreach
+              </span>
+              <h2 className="mt-2 text-3xl font-bold text-white">
+                ISV & Partner Residual Modeler
+              </h2>
+              <p className="mt-3 text-slate-400">
+                Model a prospect&apos;s portfolio live on a discovery call, or
+                generate a custom pre-filled URL to embed inside outbound
+                recruiting emails.
+              </p>
+            </div>
+
+            {/* Live ABM Custom Link Generator Bar */}
+            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-800 bg-slate-900 p-2.5">
+              <input
+                type="text"
+                placeholder="Target Partner Name..."
+                value={prospectName}
+                onChange={(e) => setProspectName(e.target.value)}
+                className="w-44 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none"
+              />
+              <button
+                onClick={handleCopyAbmLink}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-emerald-300 transition hover:bg-slate-700"
+              >
+                {copiedLink ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-emerald-400" />
+                    Copied Custom ABM URL!
+                  </>
+                ) : (
+                  <>
+                    <Link2 className="h-3.5 w-3.5" />
+                    Copy Pre-Filled Prospect Link
+                  </>
+                )}
+              </button>
+            </div>
           </div>
 
           <div className="grid gap-8 lg:grid-cols-12">
@@ -272,7 +409,9 @@ export default function PaySplitPortalPage() {
               </div>
 
               <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-4 text-xs text-slate-400">
-                <strong className="text-slate-200">Total Portfolio Volume:</strong>{" "}
+                <strong className="text-slate-200">
+                  Total Portfolio Volume:
+                </strong>{" "}
                 <span className="font-mono text-emerald-300">
                   ${(totalMonthlyVolume / 1000000).toFixed(2)}M / month
                 </span>{" "}
@@ -286,7 +425,9 @@ export default function PaySplitPortalPage() {
               <div>
                 <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-300">
                   <DollarSign className="h-3.5 w-3.5" />
-                  Projected Partner Upside
+                  {prospectName
+                    ? `Projected Upside for ${prospectName}`
+                    : "Projected Partner Upside"}
                 </span>
 
                 <div className="mt-6">
@@ -340,13 +481,13 @@ export default function PaySplitPortalPage() {
         </div>
       </section>
 
-      {/* AI Statement Scanner & Co-Branded Onboarding Preview */}
+      {/* Section 2: AI Statement Scanner & Co-Branded Onboarding Preview */}
       <section id="ai-auditor" className="border-b border-slate-800/70 py-20">
         <div className="mx-auto max-w-7xl px-6">
           <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
               <span className="text-xs font-bold uppercase tracking-widest text-cyan-400">
-                Zero-Friction Merchant Conversion
+                2. Zero-Friction Merchant Conversion
               </span>
               <h2 className="mt-2 text-3xl font-bold text-white">
                 AI Statement-to-Close Engine
@@ -531,13 +672,13 @@ export default function PaySplitPortalPage() {
         </div>
       </section>
 
-      {/* Live Partner Telemetry Dashboard Preview */}
-      <section id="portal-preview" className="py-20">
+      {/* Section 3: Live Partner Telemetry Dashboard Preview */}
+      <section id="portal-preview" className="border-b border-slate-800/70 py-20">
         <div className="mx-auto max-w-7xl px-6">
           <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
             <div>
               <span className="text-xs font-bold uppercase tracking-widest text-indigo-400">
-                Partner Retention & Churn Prevention
+                3. Partner Retention & Churn Prevention
               </span>
               <h2 className="mt-2 text-3xl font-bold text-white">
                 Sub-Merchant Portfolio Telemetry
@@ -545,7 +686,8 @@ export default function PaySplitPortalPage() {
             </div>
             <div className="flex items-center gap-2 text-xs text-slate-400">
               <ShieldCheck className="h-4 w-4 text-emerald-400" />
-              Powered by Supabase Realtime & Automated Webhook Alerts
+              Sample Illustrative Book • Powered by Supabase Realtime & Webhook
+              Alerts
             </div>
           </div>
 
@@ -627,6 +769,145 @@ export default function PaySplitPortalPage() {
         </div>
       </section>
 
+      {/* Section 4: Automated Partner-Recruits-Partner Referral & Override Engine */}
+      <section id="referral-engine" className="py-20">
+        <div className="mx-auto max-w-7xl px-6">
+          <div className="mb-10 max-w-2xl">
+            <span className="text-xs font-bold uppercase tracking-widest text-emerald-400">
+              4. Viral Channel Recruitment Automation
+            </span>
+            <h2 className="mt-2 text-3xl font-bold text-white">
+              Partner-Recruits-Partner Override Engine
+            </h2>
+            <p className="mt-2 text-slate-400">
+              Turn signed POS dealers, ERP consultants, and ISVs into an
+              automated recruiting network. Every partner receives a tracked
+              affiliate link with automated basis-point overrides on sub-partners
+              they refer.
+            </p>
+          </div>
+
+          <div className="grid gap-8 lg:grid-cols-12">
+            <div className="space-y-6 rounded-2xl border border-slate-800 bg-slate-900/70 p-8 lg:col-span-7">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <label className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    Active Partner Affiliate Handle
+                  </label>
+                  <div className="mt-1 flex items-center gap-2">
+                    <span className="text-xs text-slate-500">
+                      paysplitportal.com/?ref=
+                    </span>
+                    <input
+                      type="text"
+                      value={referrerCode}
+                      onChange={(e) =>
+                        setReferrerCode(
+                          e.target.value
+                            .toLowerCase()
+                            .replace(/[^a-z0-9-]/g, "")
+                        )
+                      }
+                      className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 font-mono text-xs text-emerald-400 focus:border-emerald-400 focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <button
+                  onClick={handleCopyReferralLink}
+                  className="inline-flex items-center gap-2 rounded-lg bg-emerald-500/15 px-4 py-2 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/25"
+                >
+                  {copiedRefLink ? (
+                    <>
+                      <Check className="h-4 w-4 text-emerald-400" />
+                      Referral Link Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-4 w-4" />
+                      Copy Partner Invite Link
+                    </>
+                  )}
+                </button>
+              </div>
+
+              <div className="border-t border-slate-800 pt-6">
+                <div className="flex justify-between text-sm font-medium">
+                  <span className="text-slate-300">
+                    Referred ISV / POS Sub-Partners Recruited
+                  </span>
+                  <span className="font-mono text-base font-bold text-emerald-400">
+                    {referredPartnersCount} channel partners
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={1}
+                  max={20}
+                  step={1}
+                  value={referredPartnersCount}
+                  onChange={(e) =>
+                    setReferredPartnersCount(Number(e.target.value))
+                  }
+                  className="mt-3 h-2 w-full cursor-pointer appearance-none rounded-lg bg-slate-800 accent-emerald-400"
+                />
+              </div>
+
+              <div>
+                <div className="flex justify-between text-sm font-medium">
+                  <span className="text-slate-300">
+                    Master Referral Override Split
+                  </span>
+                  <span className="font-mono text-base font-bold text-cyan-400">
+                    {overrideBps} bps ({(overrideBps / 100).toFixed(2)}%)
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={5}
+                  max={20}
+                  step={5}
+                  value={overrideBps}
+                  onChange={(e) => setOverrideBps(Number(e.target.value))}
+                  className="mt-3 h-2 w-full cursor-pointer appearance-none rounded-lg bg-slate-800 accent-cyan-400"
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-between rounded-2xl border border-indigo-500/30 bg-gradient-to-b from-slate-900 to-slate-950 p-8 lg:col-span-5">
+              <div>
+                <span className="inline-flex items-center gap-1.5 rounded-md bg-indigo-500/15 px-2.5 py-1 text-xs font-semibold text-indigo-300">
+                  <Gift className="h-3.5 w-3.5" />
+                  Passive Sub-Partner Override
+                </span>
+                <p className="mt-5 text-sm text-slate-400">
+                  Monthly Automated Override Residual
+                </p>
+                <p className="mt-1 font-mono text-4xl font-extrabold text-white">
+                  ${Math.round(monthlyOverrideIncome).toLocaleString()}
+                  <span className="text-base font-normal text-slate-400">
+                    /mo
+                  </span>
+                </p>
+                <p className="mt-2 text-xs text-slate-400">
+                  Based on {referredPartnersCount} referred partners averaging
+                  $8M/mo in sub-merchant volume ($
+                  {(referredPortfolioVolume / 1000000).toFixed(0)}M total
+                  network volume).
+                </p>
+              </div>
+
+              <div className="mt-6 rounded-xl border border-slate-800 bg-slate-900/90 p-4 text-xs text-slate-300">
+                <strong className="text-indigo-300">Why It Scales:</strong>{" "}
+                Webhook payouts trigger automatically upon first batch
+                settlement—turning top POS dealers and ERP firms into automated
+                recruiters for ExpiTrans.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Footer */}
       <footer className="border-t border-slate-800/80 bg-slate-950 py-10 text-center text-xs text-slate-500">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-6 sm:flex-row">
@@ -640,6 +921,149 @@ export default function PaySplitPortalPage() {
           </p>
         </div>
       </footer>
+
+      {/* Interactive Partner Sandbox & Instant KYB Intake Modal */}
+      {isDrawerOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
+          <div className="relative w-full max-w-lg rounded-2xl border border-slate-800 bg-slate-900 p-8 shadow-2xl">
+            <button
+              onClick={() => setIsDrawerOpen(false)}
+              className="absolute top-5 right-5 rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white"
+            >
+              <X className="h-5 w-5" />
+            </button>
+
+            {!appSubmitted ? (
+              <>
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300">
+                  <Zap className="h-3.5 w-3.5" />
+                  60-Second White-Label Sandbox Provisioning
+                </div>
+                <h3 className="mt-3 text-2xl font-bold text-white">
+                  Launch Your Partner Portal
+                </h3>
+                <p className="mt-1 text-sm text-slate-400">
+                  Generate a co-branded merchant onboarding link, API sandbox
+                  keys, and residual agreement preview immediately.
+                </p>
+
+                <form
+                  onSubmit={handleApplicationSubmit}
+                  className="mt-6 space-y-4"
+                >
+                  <div>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
+                      Company / Platform Name
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="e.g., Pacific Dental CRM"
+                      value={appCompany}
+                      onChange={(e) => setAppCompany(e.target.value)}
+                      className="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-white focus:border-emerald-400 focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
+                        Partner Type
+                      </label>
+                      <select
+                        value={appVertical}
+                        onChange={(e) => setAppVertical(e.target.value)}
+                        className="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white focus:border-emerald-400 focus:outline-none"
+                      >
+                        <option>Vertical SaaS / ISV</option>
+                        <option>POS Reseller / Dealer</option>
+                        <option>ERP / NetSuite Consultant</option>
+                        <option>ISO / Referral Agent</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
+                        Est. Portfolio Volume
+                      </label>
+                      <select
+                        value={appVolume}
+                        onChange={(e) => setAppVolume(e.target.value)}
+                        className="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white focus:border-emerald-400 focus:outline-none"
+                      >
+                        <option>$1M – $5M / mo</option>
+                        <option>$5M – $25M / mo</option>
+                        <option>$25M – $100M+ / mo</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
+                      Work Email (For API Keys & Residual Brief)
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      placeholder="founder@company.com"
+                      value={appEmail}
+                      onChange={(e) => setAppEmail(e.target.value)}
+                      className="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-white focus:border-emerald-400 focus:outline-none"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 transition hover:bg-emerald-400"
+                  >
+                    <Send className="h-4 w-4" />
+                    Provision Sandbox & Generate Portal URL
+                  </button>
+                </form>
+              </>
+            ) : (
+              <div className="py-4 text-center">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400">
+                  <CheckCircle2 className="h-7 w-7" />
+                </div>
+                <h3 className="mt-4 text-xl font-bold text-white">
+                  Partner Sandbox Provisioned!
+                </h3>
+                <p className="mt-2 text-sm text-slate-400">
+                  Co-branded onboarding environment and test API credentials
+                  are ready for{" "}
+                  <strong className="text-white">
+                    {appCompany || "your organization"}
+                  </strong>
+                  .
+                </p>
+
+                <div className="mt-5 rounded-xl border border-slate-800 bg-slate-950 p-4 text-left text-xs">
+                  <p className="text-slate-500">Live Co-Branded Intake URL:</p>
+                  <p className="mt-1 font-mono font-bold text-emerald-400">
+                    https://
+                    {(appCompany || "partner")
+                      .toLowerCase()
+                      .replace(/[^a-z0-9]+/g, "-")}
+                    .paysplitportal.com
+                  </p>
+                  <p className="mt-3 text-slate-500">Sandbox Webhook Secret:</p>
+                  <p className="mt-1 font-mono text-cyan-300">
+                    whsec_live_expitrans_98a7f6d5c4b3
+                  </p>
+                </div>
+
+                <button
+                  onClick={() => setIsDrawerOpen(false)}
+                  className="mt-6 w-full rounded-xl bg-slate-800 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-700"
+                >
+                  Return to Live Portal
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
